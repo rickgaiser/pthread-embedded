@@ -1,102 +1,166 @@
-cmake_minimum_required(VERSION 3.0)
+cmake_minimum_required(VERSION 3.10)
 
-project(pthread-embedded LANGUAGES C)
-
-set(CMAKE_C_STANDARD 99)
-
-option(BUILD_TESTSUITE "Build testsuite" OFF)
-
-if (VITA)
-  include("$ENV{VITASDK}/share/vita.cmake" REQUIRED)
-endif()
-
-set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -Wl,-q -Wall -O3 -fno-strict-aliasing")
-set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS}")
-set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=c++11 -fno-rtti -fno-exceptions -Werror -D__CLEANUP_CXX")
-
-include_directories(${CMAKE_SOURCE_DIR})
-
-if(VITA)
-  include_directories(${CMAKE_SOURCE_DIR}/platform/vita/)
-  file(GLOB PLATFORM_SOURCES ${CMAKE_SOURCE_DIR}/platform/vita/vita_osal.c)
-
-  set(VITA_APP_NAME "PTHREAD TEST")
-  set(VITA_TITLEID  "PTRD00000")
-  set(VITA_VERSION  "01.00")
-  set(VITA_MKSFOEX_FLAGS "${VITA_MKSFOEX_FLAGS} -d PARENTAL_LEVEL=1")
-elseif (PLATFORM_PSP)
-  include_directories(${CMAKE_SOURCE_DIR}/platform/psp/)
-  include_directories(${CMAKE_SOURCE_DIR}/platform/helper/)
-  link_directories(${PSPSDK}/lib ${PSPDEV}/lib)
-  file(GLOB PLATFORM_SOURCES ${CMAKE_SOURCE_DIR}/platform/psp/psp_osal.c)
-  set(PSP_APP_NAME "PTHREAD TEST")
-endif()
-
-file(GLOB SOURCES ${CMAKE_SOURCE_DIR}/*.c)
-file(GLOB TEST_SOURCES ${CMAKE_SOURCE_DIR}/tests/*.c)
-file(GLOB HELPER_SOURCES ${CMAKE_SOURCE_DIR}/platform/helper/*.c)
-
-if (VITA)
-    list(APPEND TEST_SOURCES ${CMAKE_SOURCE_DIR}/platform/vita/main.c)
-elseif (PLATFORM_PSP)
-    list(APPEND PLATFORM_SOURCES ${HELPER_SOURCES})
-    list(APPEND TEST_SOURCES ${CMAKE_SOURCE_DIR}/platform/psp/main.c)
-endif()
+project(pthread-embedded C)
 
 add_library(pthread STATIC
-  ${SOURCES}
-  ${PLATFORM_SOURCES}
+    # Mutex
+    pthread_mutex_unlock.c
+    pthread_mutex_init.c
+    pthread_mutex_destroy.c
+    pthread_mutex_lock.c
+    pthread_mutex_timedlock.c
+    pthread_mutex_trylock.c
+    # Mutex attributes
+    pthread_mutexattr_destroy.c
+    pthread_mutexattr_getkind_np.c
+    pthread_mutexattr_getpshared.c
+    pthread_mutexattr_gettype.c
+    pthread_mutexattr_init.c
+    pthread_mutexattr_setkind_np.c
+    pthread_mutexattr_setpshared.c
+    pthread_mutexattr_settype.c
+    # Support
+    pte_relmillisecs.c
+    pte_mutex_check_need_init.c
+    pte_threadDestroy.c
+    pte_new.c
+    pte_threadStart.c
+    global.c
+    pte_reuse.c
+    pthread_init.c
+    pthread_terminate.c
+    # Thread
+    create.c
+    pthread_self.c
+    pthread_equal.c
+    pthread_join.c
+    pthread_detach.c
+    pte_detach.c
+    pte_callUserDestroyRoutines.c
+    pte_tkAssocDestroy.c
+    pthread_kill.c
+    pthread_sigmask.c
+    pthread_atfork.c
+    pthread_attr_destroy.c
+    pthread_attr_getdetachstate.c
+    pthread_attr_getinheritsched.c
+    pthread_attr_getschedparam.c
+    pthread_attr_getschedpolicy.c
+    pthread_attr_getscope.c
+    pthread_attr_getstackaddr.c
+    pthread_attr_getstacksize.c
+    pthread_attr_init.c
+    pthread_attr_setdetachstate.c
+    pthread_attr_setinheritsched.c
+    pthread_attr_setschedparam.c
+    pthread_attr_setschedpolicy.c
+    pthread_attr_setscope.c
+    pthread_attr_setstackaddr.c
+    pthread_attr_setstacksize.c
+    pthread_attr_getstack.c
+    pthread_attr_setstack.c
+    pthread_attr_getguardsize.c
+    pthread_attr_setguardsize.c
+    pte_is_attr.c
+    pthread_exit.c
+    pthread_getschedparam.c
+    pthread_setschedparam.c
+    sched_get_priority_max.c
+    sched_get_priority_min.c
+    # TLS
+    pthread_key_create.c
+    pthread_key_delete.c
+    pthread_getspecific.c
+    pthread_setspecific.c
+    pte_tkAssocCreate.c
+    # Misc
+    sched_yield.c
+    pthread_delay_np.c
+    pthread_testcancel.c
+    pte_throw.c
+    cleanup.c
+    pthread_once.c
+    pthread_num_processors_np.c
+    pte_getprocessors.c
+    pte_spinlock_check_need_init.c
+    pthread_timechange_handler_np.c
+    pte_cond_check_need_init.c
+    pthread_getconcurrency.c
+    pthread_setconcurrency.c
+    pte_cancellable_wait.c
+    # Semaphore
+    sem_close.c
+    sem_destroy.c
+    sem_getvalue.c
+    sem_init.c
+    sem_open.c
+    sem_post.c
+    sem_post_multiple.c
+    sem_timedwait.c
+    sem_trywait.c
+    sem_unlink.c
+    sem_wait.c
+    # Barrier
+    pthread_barrier_init.c
+    pthread_barrier_destroy.c
+    pthread_barrier_wait.c
+    pthread_barrierattr_init.c
+    pthread_barrierattr_destroy.c
+    pthread_barrierattr_getpshared.c
+    pthread_barrierattr_setpshared.c
+    # Spin
+    pthread_spin_destroy.c
+    pthread_spin_init.c
+    pthread_spin_lock.c
+    pthread_spin_trylock.c
+    pthread_spin_unlock.c
+    # Condition variable
+    pthread_cond_destroy.c
+    pthread_cond_init.c
+    pthread_cond_signal.c
+    pthread_cond_wait.c
+    pthread_condattr_destroy.c
+    pthread_condattr_getpshared.c
+    pthread_condattr_init.c
+    pthread_condattr_setpshared.c
+    pthread_condattr_getclock.c
+    pthread_condattr_setclock.c
+    # RWLock
+    pthread_rwlock_init.c
+    pthread_rwlock_destroy.c
+    pthread_rwlock_rdlock.c
+    pthread_rwlock_timedrdlock.c
+    pthread_rwlock_timedwrlock.c
+    pthread_rwlock_tryrdlock.c
+    pthread_rwlock_trywrlock.c
+    pthread_rwlock_unlock.c
+    pthread_rwlock_wrlock.c
+    pthread_rwlockattr_init.c
+    pthread_rwlockattr_destroy.c
+    pthread_rwlockattr_getpshared.c
+    pthread_rwlockattr_setpshared.c
+    pte_rwlock_check_need_init.c
+    pte_rwlock_cancelwrwait.c
+    # Cancel
+    pthread_cancel.c
+    pthread_setcanceltype.c
+    pthread_setcancelstate.c
 )
 
-if (BUILD_TESTSUITE)
-
-  add_executable(pthread-test
-    ${TEST_SOURCES}
-  )
-
-  target_link_libraries(pthread-test pthread)
-
-  if(VITA)
-    vita_create_self(pthread-test.self pthread-test UNSAFE)
-
-    vita_create_vpk(pthread-test.vpk ${VITA_TITLEID} pthread-test.self
-      VERSION ${VITA_VERSION}
-      NAME ${VITA_APP_NAME}
-      FILE platform/vita/sce_sys sce_sys
-    )
-  elseif (PLATFORM_PSP)
-    target_link_libraries(pthread-test
-      ${PSP_LIBRARIES}
-    )
-    create_pbp_file(
-      TARGET pthread-test
-      TITLE ${PSP_APP_NAME}
-    )
-  endif()
-endif()
-
-install(FILES
-    pthread_public.h
-    DESTINATION ${CMAKE_INSTALL_PREFIX}/include/
-    RENAME pthread.h
+target_include_directories(pthread PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}
+    ${CMAKE_CURRENT_SOURCE_DIR}/platform/ps2
+    ${CMAKE_CURRENT_SOURCE_DIR}/platform/helper
 )
 
-install(FILES
-    sched.h semaphore.h
-    DESTINATION ${CMAKE_INSTALL_PREFIX}/include/
+# Install library
+install(TARGETS pthread
+    ARCHIVE DESTINATION lib
 )
 
-if(VITA)
-  install(FILES
-    platform/vita/pte_types.h
-    DESTINATION ${CMAKE_INSTALL_PREFIX}/include/
-  )
-elseif (PLATFORM_PSP)
-  install(FILES
-    platform/psp/pte_types.h
-    DESTINATION ${CMAKE_INSTALL_PREFIX}/include/
-  )
-endif()
-
-install(TARGETS pthread ARCHIVE)
-
+# Install headers
+install(FILES platform/ps2/pte_types.h DESTINATION include)
+install(FILES pthread_public.h DESTINATION include RENAME pthread.h)
+install(FILES sched.h semaphore.h DESTINATION include)
+install(FILES sys/_pthreadtypes.h sys/sched.h pte_generic_osal.h DESTINATION include/sys)
+install(FILES bits/posix_opt.h DESTINATION include/bits)
